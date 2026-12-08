@@ -4,8 +4,8 @@ This repo uses semantic versioning:
 - `MAJOR.MINOR.PATCH` (example: `0.2.3`)
 
 ## How Versions Are Used Here
-- Git tags: `v0.2.3`
-- Python package version: `pyproject.toml` -> `project.version = "0.3.1"`
+- Git tags: `vX.Y.Z`
+- Python package version: `project.version` in `pyproject.toml` uses the matching `X.Y.Z`
 - GitHub Release title/tag: created from the pushed tag
 
 ## Important Guard (Implemented)

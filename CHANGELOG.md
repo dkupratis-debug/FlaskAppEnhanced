@@ -6,6 +6,12 @@ All notable changes to this project will be documented in this file.
 
 - No unreleased changes.
 
+## [1.0.1]
+
+### Fixed
+
+- Align the Python package and release tag versions so the release workflow can build and attach the wheel and source distribution. The published `v1.0.0` release had no package assets because its source declared version `0.3.2`.
+
 ## [0.3.2] - 2026-03-07
 
 ### Fixed

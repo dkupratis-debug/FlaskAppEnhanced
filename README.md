@@ -88,7 +88,7 @@ python tools/docs_audit.py
 - Runtime (`requirements.txt`): Flask 3.1.3, Flask-WTF 1.2.1, Flask-Limiter 3.8.0, gunicorn 22.0.0, python-dotenv 1.2.2.
 - Development (`requirements-dev.txt`): pytest 9.0.3, ruff 0.9.6, build 1.2.2.post1, pre-commit 3.8.0.
 - Jinja templates and one stylesheet, `app/static/styles.css`.
-- Package version 0.3.2 in `pyproject.toml`, with a `flaskappenhanced` console script. `app/__main__.py` calls `app.run()`.
+- [`pyproject.toml`](pyproject.toml) defines the Python package version and the `flaskappenhanced` console script. `app/__main__.py` calls `app.run()`.
 - `Dockerfile` uses `python:3.11-slim`, sets `FLASK_ENV=production`, and starts gunicorn on port 8000. The image was not run here. The same production secret check applies, so the container needs a non-default `SECRET_KEY`. This repo does not record a live demo URL. `render.yaml` is a Render blueprint only.
 
 ## Project layout
