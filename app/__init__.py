@@ -80,8 +80,8 @@ def _wants_json_response():
 def _validate_production_secret_key(app, env):
     if env != "production":
         return
-    secret_key = str(app.config.get("SECRET_KEY", "")).strip()
-    if secret_key in {"", "dev-not-secret"}:
+    secret_key = str(app.config.get("SECRET_KEY") or "").strip()
+    if secret_key in {"", "dev-not-secret", "change-me"}:
         raise RuntimeError(
             "Production requires a strong SECRET_KEY. Set SECRET_KEY in the environment."
         )
