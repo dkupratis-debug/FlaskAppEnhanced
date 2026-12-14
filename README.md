@@ -12,7 +12,7 @@ Personal portfolio project showing support engineering, QA, tooling, and automat
 - `POST /api/echo` is exempt from CSRF, limited to 30 requests per minute, and returns the JSON body as `{"received": ...}`.
 - Default rate limits are 200 per day and 50 per hour, with `X-RateLimit-*` headers. Storage defaults to `memory://`.
 - Responses set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Content-Security-Policy` (default `default-src 'self'`). Each response also sets `X-Request-Id` from the incoming header, or a new UUID. Access logs are one JSON object per request, with method, path, status, duration, and remote address. With `TRUST_PROXY_COUNT` at 0, a client-supplied `X-Forwarded-For` is not copied into the log.
-- When `FLASK_ENV=production`, startup raises `RuntimeError` if `SECRET_KEY` is empty or still `dev-not-secret`.
+- When `FLASK_ENV=production`, startup raises `RuntimeError` if `SECRET_KEY` is empty or uses either bundled placeholder.
 
 ## Screenshot
 
@@ -44,23 +44,23 @@ Copy `.env.example` to `.env` only when you want local overrides. `app.py` loads
 | Variable | Default | Role |
 | --- | --- | --- |
 | `FLASK_ENV` | `development` | `production` selects production settings |
-| `SECRET_KEY` | `dev-not-secret` | Empty or `dev-not-secret` aborts production startup |
+| `SECRET_KEY` | `dev-not-secret` | Production requires a key other than `dev-not-secret` or `change-me` |
 | `RATELIMIT_DEFAULT` | `200 per day;50 per hour` | Flask-Limiter defaults |
 | `RATELIMIT_STORAGE_URI` | `memory://` | Limiter storage. Production logs a warning to use Redis while this stays in memory |
 | `TRUST_PROXY_COUNT` | `0` | Values above 0 enable ProxyFix and log `X-Forwarded-For` when that header is present |
 | `CONTENT_SECURITY_POLICY` | `default-src 'self'` | CSP response header |
 | `LOG_FILE` | unset | Rotating file log. Otherwise logs go to stderr |
 
-Production, run here with gunicorn 22.0.0. `/health` returned `{"status":"ok"}`. The same launch without `SECRET_KEY` exited with `RuntimeError`.
+For a local production-mode run on Linux or macOS, generate a key and start Gunicorn:
 
 ```bash
 export FLASK_ENV=production
-export SECRET_KEY=change-me
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
 export GUNICORN_BIND=127.0.0.1:8000
 gunicorn -c gunicorn.conf.py wsgi:app
 ```
 
-`change-me` is the placeholder in `.env.example`. Replace it before any shared or public deployment. Production startup only rejects an empty key and `dev-not-secret`. `gunicorn.conf.py` uses `0.0.0.0:8000`, 2 workers, and 2 threads when the `GUNICORN_*` variables are unset. With `memory://` storage, each worker logs a warning to use Redis so limits stay accurate across processes.
+For a deployment, set a persistent random key in the deployment environment. Keep it out of Git. Production rejects blank keys and both bundled placeholders. `gunicorn.conf.py` uses `0.0.0.0:8000`, 2 workers, and 2 threads when the `GUNICORN_*` variables are unset. With `memory://` storage, each worker logs a warning to use Redis so limits stay accurate across processes.
 
 `make test` and `make lint` passed. They call the venv Python directly. `make prod` sets `FLASK_ENV=production` and does not set `SECRET_KEY`. `tasks.ps1` has `install`, `dev`, `test`, `lint`, `run`, and `prod` for PowerShell. It was not run here. Its `prod` task has the same `SECRET_KEY` gap.
 

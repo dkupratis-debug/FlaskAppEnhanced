@@ -85,11 +85,19 @@ def test_launch_page_loads():
     assert b"Community" in res.data
 
 
-def test_production_requires_non_default_secret_key(monkeypatch):
+@pytest.mark.parametrize("secret_key", [None, "", "dev-not-secret", "change-me", "  change-me  "])
+def test_production_requires_non_default_secret_key(monkeypatch, secret_key):
     monkeypatch.setenv("FLASK_ENV", "production")
-    monkeypatch.delenv("SECRET_KEY", raising=False)
+    monkeypatch.setattr(config.ProductionConfig, "SECRET_KEY", secret_key)
     with pytest.raises(RuntimeError, match="Production requires a strong SECRET_KEY"):
         create_app()
+
+
+def test_production_accepts_configured_secret_key(monkeypatch):
+    monkeypatch.setenv("FLASK_ENV", "production")
+    monkeypatch.setattr(config.ProductionConfig, "SECRET_KEY", "local-production-test-key")
+
+    assert create_app().config["SECRET_KEY"] == "local-production-test-key"
 
 
 def test_missing_csrf_token_returns_400():
