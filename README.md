@@ -20,6 +20,8 @@ Home page from the local development server (`python app.py` at `http://127.0.0.
 
 ![Home page](docs/screenshots/home.png)
 
+[Follow Dave on GitHub](https://github.com/dkupratis-debug) for Flask examples that catch configuration mistakes before startup.
+
 ## Setup
 
 Python 3.10 or newer. These commands were run with Python 3.12.3.
