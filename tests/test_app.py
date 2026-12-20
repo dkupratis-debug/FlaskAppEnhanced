@@ -217,6 +217,23 @@ def test_request_log_ignores_forwarded_for_unless_proxy_is_trusted(monkeypatch):
     assert _logged_remote(trusted, "203.0.113.50") == "203.0.113.50"
 
 
+@pytest.mark.parametrize(
+    ("trusted_hops", "forwarded_for", "expected"),
+    [
+        (1, "198.51.100.99, 203.0.113.50", "203.0.113.50"),
+        (2, "198.51.100.99, 203.0.113.50, 192.0.2.20", "203.0.113.50"),
+        (2, "198.51.100.99", "127.0.0.1"),
+    ],
+)
+def test_request_log_uses_address_selected_by_proxy_trust(
+    monkeypatch, trusted_hops, forwarded_for, expected
+):
+    monkeypatch.setattr(config.DevelopmentConfig, "TRUST_PROXY_COUNT", trusted_hops)
+    app = create_app()
+
+    assert _logged_remote(app, forwarded_for) == expected
+
+
 def test_makefile_targets_are_cross_platform():
     text = (Path(__file__).resolve().parents[1] / "Makefile").read_text(encoding="utf-8")
     assert "activate" not in text

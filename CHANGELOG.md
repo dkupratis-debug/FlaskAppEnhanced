@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-- No unreleased changes.
+### Fixed
+
+- Use the client address selected by the configured proxy trust count in request logs. Previously, enabling proxy trust copied the entire `X-Forwarded-For` header into the `remote` field, including values outside the trusted hop count.
 
 ## [1.0.1]
 
