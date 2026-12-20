@@ -143,10 +143,6 @@ def create_app():
         response.headers.setdefault("X-Request-Id", request_id)
         start_time = getattr(g, "start_time", None)
         duration_ms = 0 if start_time is None else int((time.time() - start_time) * 1000)
-        if trust_proxy_count > 0:
-            remote = request.headers.get("X-Forwarded-For", request.remote_addr)
-        else:
-            remote = request.remote_addr
         app.logger.info(
             "request",
             extra={
@@ -154,7 +150,7 @@ def create_app():
                 "path": request.path,
                 "status": response.status_code,
                 "duration_ms": duration_ms,
-                "remote": remote,
+                "remote": request.remote_addr,
             },
         )
         return response

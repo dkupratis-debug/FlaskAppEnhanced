@@ -47,9 +47,11 @@ Copy `.env.example` to `.env` only when you want local overrides. `app.py` loads
 | `SECRET_KEY` | `dev-not-secret` | Production requires a key other than `dev-not-secret` or `change-me` |
 | `RATELIMIT_DEFAULT` | `200 per day;50 per hour` | Flask-Limiter defaults |
 | `RATELIMIT_STORAGE_URI` | `memory://` | Limiter storage. Production logs a warning to use Redis while this stays in memory |
-| `TRUST_PROXY_COUNT` | `0` | Values above 0 enable ProxyFix and log `X-Forwarded-For` when that header is present |
+| `TRUST_PROXY_COUNT` | `0` | Number of trusted proxy hops. ProxyFix selects the client address used in request logs; 0 ignores forwarded headers. Set this only for the proxy chain you control |
 | `CONTENT_SECURITY_POLICY` | `default-src 'self'` | CSP response header |
 | `LOG_FILE` | unset | Rotating file log. Otherwise logs go to stderr |
+
+ProxyFix trusts the configured number of forwarded values; it does not authenticate the proxy. Enable it only behind a known proxy chain that sets these headers, and prevent clients from bypassing that chain to reach the app directly. This app applies `TRUST_PROXY_COUNT` to forwarded address, scheme, and host headers.
 
 For a local production-mode run on Linux or macOS, generate a key and start Gunicorn:
 
