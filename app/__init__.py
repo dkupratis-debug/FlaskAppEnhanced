@@ -20,6 +20,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_wtf import CSRFProtect
 from flask_wtf.csrf import CSRFError
+from werkzeug.exceptions import BadRequest, UnsupportedMediaType
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.ratelimit import rate_limit_storage_uri
@@ -198,7 +199,12 @@ def create_app():
     @limiter.limit("30 per minute")
     @csrf.exempt
     def api_echo():
-        payload = request.get_json(silent=True) or {}
+        try:
+            payload = request.get_json()
+        except UnsupportedMediaType:
+            return jsonify(error="Content-Type must be a JSON media type."), 415
+        except BadRequest:
+            return jsonify(error="Request body must contain valid JSON."), 400
         return jsonify(received=payload)
 
     @app.get("/health")
