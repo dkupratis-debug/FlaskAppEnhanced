@@ -4,7 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-- No unreleased changes.
+### Fixed
+
+- Preserve JSON values and types in `POST /api/echo`, including `false`, `0`, `""`, `[]`, and `null`, instead of replacing falsy values with `{}`.
+
+### Changed
+
+- `POST /api/echo` now returns JSON errors with HTTP 400 for malformed or empty JSON bodies and HTTP 415 for missing or non-JSON content types. These requests previously returned HTTP 200 with `{"received": {}}`.
 
 ## [1.0.1]
 
