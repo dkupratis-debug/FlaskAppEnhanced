@@ -20,6 +20,16 @@ Home page from the local development server (`python app.py` at `http://127.0.0.
 
 ![Home page](docs/screenshots/home.png)
 
+## Demo
+
+Recorded walkthrough of the local development server (`python app.py` at `http://127.0.0.1:5000`). The loop shows the home page, `/health` JSON, learning dashboard checklist and track switch, interactive lab steps, sample form submission (`Thanks, Ada.`), and launchpad.
+
+![Animated walkthrough of FlaskAppEnhanced: home page, health JSON, learning dashboard, interactive lab, submit form, and launchpad](assets/demo.gif)
+
+Static poster of the same local home page, for reduced-motion viewing:
+
+![Static poster of the FlaskAppEnhanced home page from the local development server](assets/demo-poster.png)
+
 ## Setup
 
 Python 3.10 or newer. These commands were run with Python 3.12.3.
@@ -114,6 +124,7 @@ tools/docs_audit.py   Checks required docs, index links, and fenced code blocks
 tools/dashboard/      Local GitHub metrics UI (see its README)
 .github/workflows/    CI and other GitHub Actions workflows
 docs/                 Contributor guides and troubleshooting notes (docs/INDEX.md)
+assets/               Recorded demo GIF and reduced-motion poster
 ```
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request: `ruff check .` and `pytest` on Python 3.11, pre-commit, markdownlint, yamllint, and a Markdown link check.
