@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Recorded local walkthrough GIF (`assets/demo.gif`) and reduced-motion poster (`assets/demo-poster.png`) in the README Demo section.
+
 ### Fixed
 
 - Preserve JSON values and types in `POST /api/echo`, including `false`, `0`, `""`, `[]`, and `null`, instead of replacing falsy values with `{}`.
