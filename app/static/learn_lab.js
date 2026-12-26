@@ -96,20 +96,25 @@ const clickList = document.getElementById("click-list");
 const prev = document.getElementById("prev-step");
 const next = document.getElementById("next-step");
 const reset = document.getElementById("reset-step");
+const copyStatus = document.getElementById("copy-status");
+const manualCopy = document.getElementById("manual-copy");
+const copyField = document.getElementById("copy-text");
 
 let index = 0;
+let copyAttempt = 0;
 
-function loadState() {
-  try {
-    return JSON.parse(localStorage.getItem(storageKey) || "{}");
-  } catch (_) {
-    return {};
-  }
-}
-
-function saveState(state) {
-  localStorage.setItem(storageKey, JSON.stringify(state));
-}
+const progressStore = window.LearningTools.createProgressStore(
+  storageKey,
+  (saved) => {
+    const clean = {};
+    for (const [name, scenario] of Object.entries(scenarios)) {
+      const step = saved[name];
+      clean[name] = Number.isInteger(step) && step >= 0 && step < scenario.steps.length ? step : 0;
+    }
+    return clean;
+  },
+  document.getElementById("progress-storage-status")
+);
 
 function renderClicks(items) {
   clickList.innerHTML = "";
@@ -121,6 +126,11 @@ function renderClicks(items) {
 }
 
 function renderStep() {
+  // A late clipboard result belongs to the step that initiated it.
+  copyAttempt += 1;
+  copyStatus.textContent = "";
+  manualCopy.hidden = true;
+  copyField.value = "";
   const data = scenarios[select.value];
   const step = data.steps[index];
   stepTitle.textContent = "Step " + (index + 1) + " of " + data.steps.length + ": " + step.title;
@@ -129,9 +139,12 @@ function renderStep() {
   progress.textContent = Math.round(((index + 1) / data.steps.length) * 100) + "%";
   prev.disabled = index === 0;
   next.disabled = index === data.steps.length - 1;
-  const state = loadState();
-  state[select.value] = index;
-  saveState(state);
+}
+
+function rememberStep() {
+  progressStore.read()[select.value] = index;
+  progressStore.save();
+  renderStep();
 }
 
 function renderScenario() {
@@ -139,35 +152,46 @@ function renderScenario() {
   goal.textContent = data.goal;
   success.textContent = data.success;
   renderClicks(data.clicks);
-  const state = loadState();
-  index = Number.isInteger(state[select.value]) ? state[select.value] : 0;
-  if (index < 0 || index >= data.steps.length) index = 0;
+  index = progressStore.read()[select.value];
   renderStep();
 }
 
 select.addEventListener("change", renderScenario);
 prev.addEventListener("click", () => {
   index -= 1;
-  renderStep();
+  rememberStep();
 });
 next.addEventListener("click", () => {
   index += 1;
-  renderStep();
+  rememberStep();
 });
 reset.addEventListener("click", () => {
   index = 0;
-  renderStep();
+  rememberStep();
 });
-copyCommand.addEventListener("click", async () => {
-  const txt = commandBox.textContent.replace(/^\$\s*/, "");
-  await navigator.clipboard.writeText(txt);
-  copyCommand.textContent = "Copied";
-  setTimeout(() => (copyCommand.textContent = "Copy command"), 1000);
-});
-copyOutput.addEventListener("click", async () => {
-  await navigator.clipboard.writeText(outputBox.textContent);
-  copyOutput.textContent = "Copied";
-  setTimeout(() => (copyOutput.textContent = "Copy expected output"), 1000);
-});
+
+async function copyText(text, label) {
+  const attempt = ++copyAttempt;
+  copyStatus.textContent = "";
+  manualCopy.hidden = true;
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      throw new Error("Clipboard unavailable");
+    }
+    await navigator.clipboard.writeText(text);
+    if (attempt !== copyAttempt) return;
+    copyStatus.textContent = "Copied " + label + ".";
+  } catch (_) {
+    if (attempt !== copyAttempt) return;
+    copyField.value = text;
+    manualCopy.hidden = false;
+    copyStatus.textContent = "Clipboard unavailable. Copy manually from the selected text below.";
+    copyField.focus();
+    copyField.select();
+  }
+}
+
+copyCommand.addEventListener("click", () => copyText(commandBox.textContent.replace(/^\$\s*/, ""), "command"));
+copyOutput.addEventListener("click", () => copyText(outputBox.textContent, "expected output"));
 
 renderScenario();
