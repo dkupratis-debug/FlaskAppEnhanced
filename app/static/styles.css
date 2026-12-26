@@ -75,6 +75,12 @@ h2 {
 .card button:hover {
   filter: brightness(0.95);
 }
+
+.card button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  filter: none;
+}
 .badge {
   display: inline-block;
   padding: 2px 8px;
@@ -102,8 +108,16 @@ h2 {
 
 .lab-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 10px;
+}
+
+.copy-fallback textarea {
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  resize: vertical;
 }
 
 #copy-command,
