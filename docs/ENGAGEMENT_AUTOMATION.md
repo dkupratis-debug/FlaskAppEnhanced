@@ -24,12 +24,14 @@ Use case:
 
 Workflow files:
 - `.github/workflows/auto_label.yml`
+- `.github/workflows/pull_request_writeback.yml`
 - `.github/labeler.yml`
 
 What it does:
 1. Applies labels to PRs based on changed file patterns.
 1. Helps beginners and reviewers quickly understand PR scope.
 1. Supports faster triage without replacing manual review.
+1. Uses `pull_request` for same-repo contributor PRs. Fork and Dependabot PRs are labeled by the trusted write-back workflow, which reads changed-file metadata and does not check out pull request code.
 
 ## 3) Docs Quality Workflow
 

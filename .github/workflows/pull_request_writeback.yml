@@ -1,0 +1,208 @@
+name: pull-request-writeback
+
+on:
+  workflow_run:
+    workflows: ["auto-label", "First-Time Contributor Welcome"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  resolve-pr:
+    # Same-repo contributor PRs are labeled and welcomed by the pull_request
+    # workflows. Skip those write-back runs so ordinary PRs stay green.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      (
+        github.event.workflow_run.conclusion == 'success' ||
+        github.event.workflow_run.conclusion == 'skipped'
+      ) &&
+      (
+        github.event.workflow_run.head_repository.full_name != github.repository ||
+        github.event.workflow_run.actor.login == 'dependabot[bot]'
+      )
+    runs-on: ubuntu-latest
+    outputs:
+      pr-number: ${{ steps.find.outputs.pr-number }}
+      privileged: ${{ steps.find.outputs.privileged }}
+      trigger-name: ${{ github.event.workflow_run.name }}
+    steps:
+      - name: Find the matching open pull request
+        id: find
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const skip = (reason) => {
+              core.info(reason);
+              core.setOutput("pr-number", "");
+              core.setOutput("privileged", "false");
+            };
+
+            const run = context.payload.workflow_run;
+            const headSha = run.head_sha;
+            const headRepo = run.head_repository && run.head_repository.full_name;
+            const headBranch = run.head_branch;
+            if (!headSha || !headRepo) {
+              skip("workflow_run is missing head SHA or head repository; skipping write-back.");
+              return;
+            }
+
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              per_page: 100,
+            });
+            const fromHeadRepo = pulls.filter((pr) =>
+              pr.head &&
+              pr.head.repo &&
+              pr.head.repo.full_name === headRepo
+            );
+            let matches = fromHeadRepo.filter((pr) => pr.head.sha === headSha);
+            if (matches.length === 0 && headBranch) {
+              matches = fromHeadRepo.filter((pr) => pr.head.ref === headBranch);
+            }
+            if (matches.length !== 1) {
+              skip(
+                `No single open pull request matched ${headRepo}@${headSha}` +
+                `${headBranch ? ` (${headBranch})` : ""}; found ${matches.length}. ` +
+                "Skipping write-back."
+              );
+              return;
+            }
+
+            const pr = matches[0];
+            const prNumber = Number(pr.number);
+            if (!Number.isInteger(prNumber) || prNumber < 1) {
+              skip(`Invalid pull request number: ${pr.number}. Skipping write-back.`);
+              return;
+            }
+
+            const sameRepo = headRepo === `${context.repo.owner}/${context.repo.repo}`;
+            const dependabot = Boolean(pr.user && pr.user.login === "dependabot[bot]");
+            core.setOutput("pr-number", String(prNumber));
+            core.setOutput("privileged", String(!sameRepo || dependabot));
+
+  label:
+    needs: resolve-pr
+    if: >-
+      needs.resolve-pr.outputs.privileged == 'true' &&
+      needs.resolve-pr.outputs.pr-number != '' &&
+      needs.resolve-pr.outputs.trigger-name == 'auto-label'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted labeler config
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Apply labels from file patterns
+        uses: actions/labeler@b8dd2d9be0f68b860e7dae5dae7d772984eacd6d # v6.2.0
+        with:
+          repo-token: "${{ secrets.GITHUB_TOKEN }}"
+          pr-number: ${{ needs.resolve-pr.outputs.pr-number }}
+
+  welcome:
+    needs: resolve-pr
+    if: >-
+      needs.resolve-pr.outputs.privileged == 'true' &&
+      needs.resolve-pr.outputs.pr-number != '' &&
+      needs.resolve-pr.outputs.trigger-name == 'First-Time Contributor Welcome'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Welcome first-time pull request authors
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        env:
+          PR_NUMBER: ${{ needs.resolve-pr.outputs.pr-number }}
+        with:
+          script: |
+            const prNumber = Number(process.env.PR_NUMBER);
+            if (!Number.isInteger(prNumber) || prNumber < 1) {
+              core.info(`Invalid pull request number: ${process.env.PR_NUMBER}. Skipping welcome.`);
+              return;
+            }
+
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: prNumber,
+            });
+            if (pr.state !== "open") {
+              core.info(`Pull request #${prNumber} is ${pr.state}; skipping welcome.`);
+              return;
+            }
+
+            const sender = pr.user && pr.user.login;
+            if (!sender) {
+              core.info(`Pull request #${prNumber} is missing an author; skipping welcome.`);
+              return;
+            }
+
+            let page = 1;
+            let firstContribution = true;
+            while (firstContribution) {
+              const { data: pulls } = await github.rest.pulls.list({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: "all",
+                per_page: 100,
+                page,
+              });
+              if (pulls.length === 0) {
+                break;
+              }
+              for (const pull of pulls) {
+                if (pull.user && pull.user.login === sender && pull.number < prNumber) {
+                  firstContribution = false;
+                  break;
+                }
+              }
+              if (pulls.length < 100) {
+                break;
+              }
+              page += 1;
+            }
+
+            if (!firstContribution) {
+              core.info("Not the user's first pull request");
+              return;
+            }
+
+            const message = [
+              "Thanks for your first pull request in FlaskAppEnhanced.",
+              "Please confirm all required checks are green and include",
+              "what changed, why, and how you tested it.",
+              "If blocked, ask in Q&A discussions using the support template.",
+            ].join("\n");
+            const welcomeMarker = "Thanks for your first pull request in FlaskAppEnhanced.";
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: prNumber,
+              per_page: 100,
+            });
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+              per_page: 100,
+            });
+            const alreadyWelcomed = [...reviews, ...comments].some((item) =>
+              String(item.body || "").includes(welcomeMarker)
+            );
+            if (alreadyWelcomed) {
+              core.info("Welcome already posted; skipping duplicate.");
+              return;
+            }
+
+            await github.rest.pulls.createReview({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: prNumber,
+              body: message,
+              event: "COMMENT",
+            });

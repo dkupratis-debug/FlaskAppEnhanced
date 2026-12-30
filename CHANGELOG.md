@@ -10,6 +10,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Restore auto-label and first-time contributor workflows after GitHub began blocking `pull_request_target` by default on public repositories. Same-repo contributor pull requests now use `pull_request`; fork and Dependabot pull requests are labeled and welcomed by a trusted `workflow_run` follow-up that never checks out untrusted pull request code.
+- Make pull request write-back prefer the open pull request when a closed historical pull request shares the same head, skip ordinary same-repo runs, exit cleanly when no single open pull request matches, and avoid posting a duplicate first-time welcome on re-run.
 - Keep learning progress usable with damaged saved state or unavailable browser storage, and provide manual-copy recovery when clipboard access fails.
 - Preserve JSON values and types in `POST /api/echo`, including `false`, `0`, `""`, `[]`, and `null`, instead of replacing falsy values with `{}`.
 - Use the client address selected by the configured proxy trust count in request logs. Previously, enabling proxy trust copied the entire `X-Forwarded-For` header into the `remote` field, including values outside the trusted hop count.
