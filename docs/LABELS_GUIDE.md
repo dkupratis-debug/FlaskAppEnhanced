@@ -22,6 +22,7 @@ This repository auto-labels pull requests using:
 
 - `.github/labeler.yml`
 - `.github/workflows/auto_label.yml`
+- `.github/workflows/pull_request_writeback.yml`
 
 Manual review is still required, but labels reduce maintainer overhead.
 
