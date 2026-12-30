@@ -15,6 +15,7 @@
     <p><strong>Goal:</strong> <span id="scenario-goal"></span></p>
     <p><strong>Success:</strong> <span id="scenario-success"></span></p>
     <p><strong>Progress:</strong> <span id="scenario-progress"></span></p>
+    <p id="progress-storage-status" role="status" aria-live="polite"></p>
   </div>
 
   <div class="card">
@@ -24,6 +25,11 @@
     <button id="copy-command" type="button">Copy command</button>
     <pre id="output-box" class="lab-box"></pre>
     <button id="copy-output" type="button">Copy expected output</button>
+    <p id="copy-status" role="status" aria-live="polite"></p>
+    <div id="manual-copy" class="copy-fallback" hidden>
+      <label for="copy-text">Text to copy manually</label>
+      <textarea id="copy-text" rows="3" readonly aria-describedby="copy-status"></textarea>
+    </div>
     <div class="lab-actions">
       <button id="prev-step" type="button">Previous</button>
       <button id="next-step" type="button">Next</button>
@@ -40,5 +46,6 @@
     </p>
   </div>
 
+  <script src="{{ url_for('static', filename='learning_support.js') }}"></script>
   <script src="{{ url_for('static', filename='learn_lab.js') }}"></script>
 {% endblock %}

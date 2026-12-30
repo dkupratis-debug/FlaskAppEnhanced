@@ -1,17 +1,17 @@
 # Repository Quality Scorecard
 
-This page explains current quality posture in plain English.
+This page records the repository settings verified on the date below. Settings can change after this snapshot.
 
-Last updated: 2026-03-01
+Last verified: 2026-12-26, using GitHub's branch-protection, ruleset and security settings.
 
 ## Governance
 
 - Branch protection on `main`: enabled
 - Required approvals: 1
 - Last push approval: enabled
-- CODEOWNERS review: enabled
+- CODEOWNERS review: not required
 - Conversation resolution: enabled
-- Admin bypass disabled by policy enforcement: effectively enforced
+- Administrator enforcement: disabled; classic branch protection is not enforced for administrators
 
 ## CI Quality Gates
 
@@ -28,7 +28,7 @@ Required checks on `main`:
 - `v*` tags protected by ruleset
 - Tag update blocked: yes
 - Tag deletion blocked: yes
-- Release flow tied to protected branch workflow
+- [Release workflow](../.github/workflows/release.yml): runs on `v*` tag pushes and checks the tag against the project version. It does not verify that the tagged commit belongs to `main`.
 
 ## Security Controls
 
@@ -48,6 +48,7 @@ Required checks on `main`:
 
 - Public code can still be copied manually.
 - A single maintainer bottleneck can delay approvals.
+- Administrator bypass and optional CODEOWNERS review remain gaps in the current governance settings.
 - Social engineering remains a human risk.
 
 ## Monthly Review Checklist

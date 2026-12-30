@@ -86,7 +86,11 @@ pytest
 ruff check .
 ```
 
-On Python 3.12.3, `pytest` reported 16 passed and `ruff check .` reported all checks passed. `pyproject.toml` adds `-q` and disables the pytest cache provider. Tests live in `tests/test_app.py` and use Flask's test client. They do not cover rate-limit exhaustion.
+Flask test-client coverage lives in [`tests/test_app.py`](tests/test_app.py) and [`tests/test_json_echo.py`](tests/test_json_echo.py). It includes JSON types, malformed requests, size limits, and rate-limit exhaustion (the next request after 30 allowed echoes returns 429). `pyproject.toml` adds `-q` and disables the pytest cache provider.
+
+The learning pages have separate DOM regressions in [`tests/browser/learning.test.mjs`](tests/browser/learning.test.mjs). With Node 22.13 or later, run `npm ci --ignore-scripts` and `npm test`; CI runs these in its learning-pages job. Node and jsdom are development-only and add no production build step. The suite executes the actual page scripts with simulated storage and clipboard failures; it does not replace a visual browser check.
+
+Learning progress remains usable within the current page when browser storage is blocked. The page says when a change was saved or is held only until reload. Damaged saved shapes are ignored, while valid existing progress keeps its format. If a lab copy button cannot use the clipboard, it selects the exact text in a labeled field for manual copying; commands omit the display-only `$` prompt.
 
 The docs audit from `.github/workflows/docs_quality.yml` also passed:
 

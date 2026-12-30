@@ -53,6 +53,8 @@ def check_markdown_fences() -> None:
     fence_re = re.compile(r"^[ \t]{0,3}([`~]{3,})(.*)$")
     problems = []
     for path in ROOT.rglob("*.md"):
+        if "node_modules" in path.relative_to(ROOT).parts:
+            continue
         lines = path.read_text(encoding="utf-8").splitlines()
         open_fence_char = None
         open_fence_len = 0

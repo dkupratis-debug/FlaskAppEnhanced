@@ -11,5 +11,6 @@ dist/
 build/
 *.egg-info/
 .tmp/
+node_modules/
 tools/dashboard/data/*.db
 tools/dashboard/data/*.sqlite*

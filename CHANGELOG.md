@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Keep learning progress usable with damaged saved state or unavailable browser storage, and provide manual-copy recovery when clipboard access fails.
 - Preserve JSON values and types in `POST /api/echo`, including `false`, `0`, `""`, `[]`, and `null`, instead of replacing falsy values with `{}`.
 - Use the client address selected by the configured proxy trust count in request logs. Previously, enabling proxy trust copied the entire `X-Forwarded-For` header into the `remote` field, including values outside the trusted hop count.
 

@@ -17,6 +17,7 @@
 
   <div class="card">
     <h2>Checklist</h2>
+    <p id="progress-storage-status" role="status" aria-live="polite"></p>
     <div id="checklist"></div>
   </div>
 
@@ -32,5 +33,6 @@
     </ul>
   </div>
 
+  <script src="{{ url_for('static', filename='learning_support.js') }}"></script>
   <script src="{{ url_for('static', filename='learn.js') }}"></script>
 {% endblock %}

@@ -40,21 +40,24 @@ const nextAction = document.getElementById("next-action");
 const nextResult = document.getElementById("next-result");
 const checklist = document.getElementById("checklist");
 
-function loadProgress() {
-  try {
-    return JSON.parse(localStorage.getItem(storageKey) || "{}");
-  } catch (_) {
-    return {};
-  }
-}
-
-function saveProgress(progress) {
-  localStorage.setItem(storageKey, JSON.stringify(progress));
-}
+const progressStore = window.LearningTools.createProgressStore(
+  storageKey,
+  (saved) => {
+    const clean = {};
+    for (const [name, track] of Object.entries(tracks)) {
+      const entries = window.LearningTools.isRecord(saved[name]) ? saved[name] : {};
+      clean[name] = {};
+      track.steps.forEach((_step, index) => {
+        clean[name][index] = entries[index] === true;
+      });
+    }
+    return clean;
+  },
+  document.getElementById("progress-storage-status")
+);
 
 function renderChecklist(trackName) {
-  const progress = loadProgress();
-  const trackProgress = progress[trackName] || {};
+  const trackProgress = progressStore.read()[trackName];
   const data = tracks[trackName];
 
   nextAction.textContent = data.nextAction;
@@ -69,10 +72,8 @@ function renderChecklist(trackName) {
     box.type = "checkbox";
     box.checked = !!trackProgress[index];
     box.addEventListener("change", () => {
-      const latest = loadProgress();
-      if (!latest[trackName]) latest[trackName] = {};
-      latest[trackName][index] = box.checked;
-      saveProgress(latest);
+      progressStore.read()[trackName][index] = box.checked;
+      progressStore.save();
     });
 
     const text = document.createElement("span");

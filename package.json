@@ -1,0 +1,14 @@
+{
+  "name": "flaskappenhanced-learning-tests",
+  "private": true,
+  "description": "DOM regression tests for the Flask learning pages; no production build step.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/browser/*.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

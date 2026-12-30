@@ -174,6 +174,8 @@ def test_learn_pages_use_external_scripts_under_strict_csp():
         res = client.get(path)
         assert res.status_code == 200
         assert script_path.encode() in res.data
+        shared_path = b"/static/learning_support.js"
+        assert res.data.index(shared_path) < res.data.index(script_path.encode())
         assert b"<script>" not in res.data
         csp = res.headers["Content-Security-Policy"]
         assert csp == "default-src 'self'"
@@ -186,7 +188,10 @@ def test_learn_pages_use_external_scripts_under_strict_csp():
 
     learn_js = client.get("/static/learn.js").data
     assert b"const tracks" in learn_js
-    assert b"localStorage" in learn_js
+    shared_js = client.get("/static/learning_support.js")
+    assert shared_js.status_code == 200
+    assert b"localStorage" in shared_js.data
+    assert b"createProgressStore" in learn_js
     lab_js = client.get("/static/learn_lab.js").data
     assert b"const scenarios" in lab_js
     assert b"flaskappenhanced-learn-lab-progress" in lab_js
